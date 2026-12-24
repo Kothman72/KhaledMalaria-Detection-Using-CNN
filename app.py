@@ -37,6 +37,18 @@ def load_model(path, modified_ns):
     return tf.keras.models.load_model(path, compile=False, safe_mode=True)
 
 
+def failure_reason(result, env):
+    output = f"{result.stdout or ''}\n{result.stderr or ''}".strip()
+    if "Authentication required" in output or "401 Client Error" in output:
+        if not env.get("KAGGLE_API_TOKEN") and not env.get("KAGGLE_KEY"):
+            return "No Kaggle token was found. Add KAGGLE_API_TOKEN in the app's Secrets."
+        return "Kaggle rejected the token. Put a current token in the app's Secrets."
+    for key in ("KAGGLE_API_TOKEN", "KAGGLE_USERNAME", "KAGGLE_KEY"):
+        if env.get(key):
+            output = output.replace(env[key], "[hidden]")
+    return output.splitlines()[-1] if output else "Kaggle gave no details."
+
+
 def download_model():
     env = os.environ.copy()
     for key, value in dotenv_values(ROOT / ".env").items():
@@ -68,7 +80,7 @@ def download_model():
             if result.returncode:
                 raise RuntimeError(
                     f"Kaggle download failed (exit code {result.returncode}). "
-                    "Check your credentials, notebook access, and internet connection."
+                    f"{failure_reason(result, env)}"
                 )
             downloaded = Path(directory) / MODEL_PATH.name
             if not downloaded.is_file():
