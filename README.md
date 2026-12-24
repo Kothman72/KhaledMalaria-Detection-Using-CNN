@@ -43,7 +43,7 @@ python -m streamlit run app.py
 ```
 
 The Kaggle checkpoint is not committed to the project. If it is not already
-present beside `app.py`, the app offers a **Download model from Kaggle** button.
+present beside `app.py`, the app downloads it automatically when it opens.
 Use Kaggle's account settings to create an API token, then set it locally in an
 untracked `.env` file:
 
@@ -67,7 +67,7 @@ must have access to the notebook output. Never commit or share credentials.
    KAGGLE_API_TOKEN = "your_kaggle_api_token"
    ```
 
-4. Deploy the app and use **Download model from Kaggle** on the first run. The
-   model must remain published in the notebook's latest output. Streamlit Cloud
-   storage is ephemeral, so the download may be needed again after a restart.
-   The token is used server-side and must never be pasted into the app UI.
+4. Deploy the app. It downloads the model on Streamlit's servers when it first
+   opens, and again if a restart has cleared its temporary storage. The model
+   must remain published in the notebook's latest output. The token is used
+   server-side and must never be pasted into the app UI.

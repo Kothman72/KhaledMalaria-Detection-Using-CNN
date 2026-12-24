@@ -98,16 +98,14 @@ with st.sidebar:
     )
 
 if not MODEL_PATH.is_file():
-    st.info("The model is not available yet. Download it from the Kaggle notebook output.")
-    if st.button("Download model from Kaggle", icon=":material/download:", type="primary"):
-        try:
-            with st.spinner("Downloading the model from Kaggle..."):
-                download_model()
-            st.rerun()
-        except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
-            LOGGER.error("Model download failed: %s", exc)
-            st.error(f"Could not download the model: {exc}")
-    st.stop()
+    try:
+        with st.spinner("Downloading the model from Kaggle..."):
+            download_model()
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        LOGGER.error("Model download failed: %s", exc)
+        st.error(f"Could not download the model: {exc}")
+        st.button("Try again", icon=":material/refresh:")
+        st.stop()
 
 image_column, result_column = st.columns(2, gap="large")
 with image_column:
