@@ -1,0 +1,6 @@
+streamlit>=1.67,<2
+tensorflow>=2.22,<2.23
+numpy>=1.26,<3
+Pillow>=10,<14
+kaggle>=2.2,<3
+python-dotenv>=1,<2
